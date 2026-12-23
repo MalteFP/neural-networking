@@ -1,10 +1,11 @@
 @abstract
 class_name World extends Node2D
 
-var MAX_ROUND_LENGHT: float
+var MAX_ROUND_LENGHT: float = 60
 var LAYER_SIZE: Array[int] = []
 var STRENGTH = 0.5
 var RATE = 0.2
+var AMOUNT_OF_PLAYERS = 100
 var START_BRAIN: Array
 var use_start_brain: bool = false
 
@@ -30,7 +31,7 @@ func _ready() -> void:
 	reset_button.text = "start"
 	
 	rng = RandomNumberGenerator.new()
-	players = spawn_players(100)
+	players = spawn_players(AMOUNT_OF_PLAYERS)
 	
 	var start_brain
 	set_start_brain()
@@ -50,8 +51,8 @@ func end_round():
 	var best_score = 0
 	var best_brain: Neural_Network
 	for p in players:
-		p.fail()
-		if p.score > best_score:
+		p.stop()
+		if p.score >= best_score:
 			best_score = p.score
 			best_brain = p.brain
 	print(best_score, ": Scored by: ")
@@ -61,6 +62,7 @@ func end_round():
 	
 func reset(best_brain = null) -> void:
 	reset_world_variables()
+	prepare_players()
 	round_over = false
 	if not best_brain is Neural_Network:
 		for p in players:
@@ -80,3 +82,6 @@ func _physics_process(delta: float) -> void:
 		end_round()
 		return
 	_world_physics(delta)
+
+func prepare_players() -> void:
+	pass

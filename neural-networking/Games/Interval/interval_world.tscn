@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://522kwm722n04"]
+
+[ext_resource type="Script" uid="uid://vnvh87v1daad" path="res://Games/Interval/interval_world.gd" id="1_j382k"]
+
+[node name="World" type="Node2D" unique_id=469287224 groups=["world"]]
+script = ExtResource("1_j382k")

@@ -14,13 +14,11 @@ func _setup() -> void:
 	position.y = world.viewport_size.y / 2
 	position.x = randf_range(0, world.viewport_size.x)
 
-func _physics_process(delta: float) -> void:
-	if world.round_over:
-		fail()
+func _player_physics(delta: float) -> void:
 	if dead:
 		return
 	if position.y < 0 or position.y > world.viewport_size.y:
-		fail()
+		stop()
 		return
 	
 	if brain.forward(data_collector())[0] > 0:
@@ -55,7 +53,7 @@ func get_contrast_color(bg: Color) -> Color:
 func flap() -> void:
 	falling_speed = -100
 
-func fail() -> void:
+func stop() -> void:
 	dead = true
 	hide()
 
