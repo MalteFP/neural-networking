@@ -1,12 +1,12 @@
 extends RefCounted
 class_name Neural_Network
 
-var layer_sizes: Array[int]
+var layer_sizes: Array
 var weights: Array = []
 var biases: Array = []
 
 
-func _init(l_s: Array[int]) -> void:
+func _init(l_s: Array) -> void:
 	layer_sizes = l_s
 	for layer in range(1, layer_sizes.size()):
 		var layer_size = layer_sizes[layer]
@@ -59,11 +59,11 @@ func mutate(rate: float, strength: float) -> void:
 
 
 func print_brain() -> void:
-	print(layer_sizes,", ", biases,", ", weights)
+	print("[",layer_sizes,", ", biases,", ", weights,"]")
 
 
-func clone_brain_by_print(l_s: Array[int], b: Array, w: Array) -> void:
-	layer_sizes = l_s
-	biases = b
-	weights = w
+func clone_brain_by_print(args: Array) -> void:
+	layer_sizes = args[0]
+	biases = args[1]
+	weights = args[2]
 	
