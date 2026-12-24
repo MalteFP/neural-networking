@@ -24,6 +24,9 @@ const LIMITS := {
 	$Joints/RightLeg,
 	$Joints/LeftKne,
 	$Joints/RightKne,
+	$Joints/LeftArm,
+	$Joints/RightArm,
+	$Joints/Head
 ]
 
 var start_differences := {}
@@ -61,13 +64,15 @@ func _player_physics(delta: float) -> void:
 		limit_joints(joints)
 	if dead or brain == null:
 		return
-	if $Body/Head.global_position.y > -60:
-		added_score -= 100
+	if $Body/Head.global_position.y > -65:
+		added_score -= (10000/ world.time_ran)
 		stop()
 		return
-	elif  $Body/Head.global_position.y < -80:
-		added_score += delta * 50
-	score = $Body/Head.global_position.x
+	elif  $Body/Head.global_position.y < -70:
+		added_score += delta * 5
+	score = torso.global_position.x * 10
+	if not (left_foot.get_colliding_bodies().is_empty() != right_foot.get_colliding_bodies().is_empty()):
+		added_score -= 1000 * delta
 	var actions: Array[float] = brain.forward(data_collector())
 	for action in range(actions.size()):
 		move_joint(joints[action], actions[action])
@@ -107,7 +112,8 @@ func data_collector() -> Array[float]:
 		data.append(joint_speed(joint) / 10.0)
 	data.append(float(not left_foot.get_colliding_bodies().is_empty()))
 	data.append(float(not right_foot.get_colliding_bodies().is_empty()))
-
+	data.append(sin(world.time_ran * 6))
+	data.append(cos(world.time_ran * 6))
 	for i in data.size():
 		data[i] = clampf(data[i], -1.0, 1.0)
 	return data

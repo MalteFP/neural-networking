@@ -21,16 +21,19 @@ func set_variables() -> void:
 	SAVE_PATH = "user://walking_brain.save"
 	AMOUNT_OF_PLAYERS = 100
 	MAX_ROUND_LENGHT = 15
-	LAYER_SIZE = [15, 10, 4]
+	LAYER_SIZE = [17, 25, 10, 7]
 	RATE = 0.1
-	STRENGTH = 0.2
+	STRENGTH = 0.05
 	cam = Camera2D.new()
+	cam.position_smoothing_enabled = true
 	add_child(cam)
 
 func _world_physics(delta: float) -> void:
 	var alive = false
 	for p in players:
 		if not p.dead:
+			if players.find(p) == 0:
+				continue
 			alive = true
 			break
 	if not alive:
@@ -40,7 +43,7 @@ func _world_physics(delta: float) -> void:
 	for p in players:
 		if p.score > best_player.score:
 			best_player = p
-	cam.position = best_player.get_node("Body/Torso").position
+	cam.position.x = best_player.get_node("Body/Torso").position.x
 
 func prepare_players() -> void:
 	for p in players:
