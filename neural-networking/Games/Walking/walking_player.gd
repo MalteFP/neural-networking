@@ -1,14 +1,113 @@
 class_name Walking_Player extends Player
 
+const MAX_TORQUE = 20000
+const FLOOR_Y = 0.0
+
+const STIFFNESS = 50000
+const DAMPING = 1000
+
+const LIMITS := {
+	"LeftLeg": Vector2(-1.2, 0.8),
+	"RightLeg": Vector2(-1.2, 0.8),
+	"LeftKne": Vector2(0.0, 2.4),
+	"RightKne": Vector2(0.0, 2.4),
+	"Head": Vector2(-0.6, 0.6),
+	"LeftArm": Vector2(-2.1, 2.1),
+	"RightArm": Vector2(-2.1, 2.1),
+}
+
+@onready var torso: RigidBody2D = $Body/Torso
+@onready var left_foot: RigidBody2D = $Body/LeftLegBottom
+@onready var right_foot: RigidBody2D = $Body/RightLegBottom
+@onready var joints: Array[PinJoint2D] = [
+	$Joints/LeftLeg,
+	$Joints/RightLeg,
+	$Joints/LeftKne,
+	$Joints/RightKne,
+]
+
+var start_differences := {}
+
+var added_score := 0.0
+
 func _setup() -> void:
-	pass
+	for joint in $Joints.get_children():
+		start_differences[joint] = rotation_difference(joint)
+
+func rotation_difference(joint: PinJoint2D) -> float:
+	var parent: RigidBody2D = joint.get_node(joint.node_a)
+	var child: RigidBody2D = joint.get_node(joint.node_b)
+	return child.global_rotation - parent.global_rotation
+
+func joint_angle(joint: PinJoint2D) -> float:
+	return angle_difference(start_differences[joint], rotation_difference(joint))
+
+func joint_speed(joint: PinJoint2D) -> float:
+	var parent: RigidBody2D = joint.get_node(joint.node_a)
+	var child: RigidBody2D = joint.get_node(joint.node_b)
+	return child.angular_velocity - parent.angular_velocity
 
 func _variable_reset() -> void:
-	pass
+	dead = false
 
 func stop() -> void:
+	dead = true
 	hide()
+	score += added_score
 
 	
 func _player_physics(delta: float) -> void:
-	pass
+	for joints in $Joints.get_children():
+		limit_joints(joints)
+	if dead or brain == null:
+		return
+	if $Body/Head.global_position.y > -60:
+		added_score -= 100
+		stop()
+		return
+	elif  $Body/Head.global_position.y < -80:
+		added_score += delta * 50
+	score = $Body/Head.global_position.x
+	var actions: Array[float] = brain.forward(data_collector())
+	for action in range(actions.size()):
+		move_joint(joints[action], actions[action])
+
+func limit_joints(joint: PinJoint2D) -> void:
+	var angle = joint_angle(joint)
+	var speed = joint_speed(joint)
+	var limit: Vector2 = LIMITS[joint.name]
+	var excess: float = 0
+	if angle < limit.x:
+		excess = angle - limit.x
+	elif angle > limit.y:
+		excess = angle - limit.y
+	if excess == 0:
+		return
+	var torque = -excess * STIFFNESS - speed * DAMPING
+	joint.get_node(joint.node_b).apply_torque(torque)
+	joint.get_node(joint.node_a).apply_torque(-torque)
+	
+func move_joint(joint: PinJoint2D, strength: float) -> void:
+	strength = clamp(strength, -1, 1)
+	joint.get_node(joint.node_b).apply_torque(strength * MAX_TORQUE)
+	joint.get_node(joint.node_a).apply_torque(-strength * MAX_TORQUE)
+
+
+func data_collector() -> Array[float]:
+	var data: Array[float] = [
+		(FLOOR_Y - torso.global_position.y) / 100.0,
+		torso.global_rotation / PI,
+		torso.angular_velocity / 10.0,
+		torso.linear_velocity.x / 200.0,
+		torso.linear_velocity.y / 200.0,
+	]
+	for joint in joints:
+		data.append(joint_angle(joint) / 2.5)
+	for joint in joints:
+		data.append(joint_speed(joint) / 10.0)
+	data.append(float(not left_foot.get_colliding_bodies().is_empty()))
+	data.append(float(not right_foot.get_colliding_bodies().is_empty()))
+
+	for i in data.size():
+		data[i] = clampf(data[i], -1.0, 1.0)
+	return data

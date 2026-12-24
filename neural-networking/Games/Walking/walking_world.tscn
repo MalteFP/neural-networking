@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://btdu57gh3h4fk" path="res://Games/Walking/walking_world.gd" id="1_y3yec"]
 
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_bgr0v"]
-distance = -152.0
 
 [node name="WalkingWorld" type="Node2D" unique_id=485089613]
 script = ExtResource("1_y3yec")

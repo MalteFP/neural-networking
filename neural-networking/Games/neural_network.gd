@@ -58,12 +58,23 @@ func mutate(rate: float, strength: float) -> void:
 					weights[layer][neuron][pn] += randf_range(-strength, strength)
 
 
-func print_brain() -> void:
-	print("[",layer_sizes,", ", biases,", ", weights,"]")
+func save_brain(path, score) -> void:
+	var file = FileAccess.open(path, FileAccess.WRITE)
+	var data: Dictionary = {
+		"score": score,
+		"layer_sizes": layer_sizes,
+		"biases": biases,
+		"weights": weights
+	}
+	file.store_var(data)
 
+func write_brain(data: Dictionary) -> void:
+	layer_sizes = data["layer_sizes"]
+	biases = data["biases"]
+	weights = data["weights"]
 
-func clone_brain_by_print(args: Array) -> void:
-	layer_sizes = args[0]
-	biases = args[1]
-	weights = args[2]
-	
+static func load_brain(path):
+	if not FileAccess.file_exists(path):
+		return null
+	var file = FileAccess.open(path, FileAccess.READ)
+	return file.get_var()

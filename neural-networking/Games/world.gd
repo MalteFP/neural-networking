@@ -6,14 +6,18 @@ var LAYER_SIZE: Array[int] = []
 var STRENGTH = 0.5
 var RATE = 0.2
 var AMOUNT_OF_PLAYERS = 100
+var SAVE_PATH: String
 var START_BRAIN: Array
 var use_start_brain: bool = false
+
+var record_score: float = -INF
 
 var round_over = true
 var time_ran := 0.0
 
 var rng: RandomNumberGenerator
 var players: Array[Player] = []
+
 
 
 @abstract func reset_world_variables() -> void
@@ -30,16 +34,19 @@ func _ready() -> void:
 	var reset_button = Button.new()
 	reset_button.text = "start"
 	
+	
 	rng = RandomNumberGenerator.new()
 	players = spawn_players(AMOUNT_OF_PLAYERS)
 	
 	var start_brain
 	set_start_brain()
-	if use_start_brain:
-		start_brain = Neural_Network.new([0])
-		start_brain.clone_brain_by_print(START_BRAIN)
-		
-		
+	if SAVE_PATH:
+		var data = Neural_Network.load_brain(SAVE_PATH)
+		if data:
+			record_score = data["score"]
+			if use_start_brain:
+				start_brain = Neural_Network.new([0])
+				start_brain.write_brain(data)
 	reset_button.pressed.connect(reset.bind(start_brain))
 	add_child(reset_button)
 
@@ -48,19 +55,24 @@ func end_round():
 		return
 	round_over = true
 	print("Round Over")
-	var best_score = 0
+	var best_score = -INF
 	var best_brain: Neural_Network
 	for p in players:
-		p.stop()
+		if not p.dead:
+			p.stop()
 		if p.score >= best_score:
 			best_score = p.score
 			best_brain = p.brain
+	if best_score > record_score:
+		record_score = best_score
+		best_brain.save_brain(SAVE_PATH, best_score)
 	print(best_score, ": Scored by: ")
-	best_brain.print_brain()
+	print("saved record: ", record_score)
 	reset(best_brain)
 	
 	
 func reset(best_brain = null) -> void:
+	time_ran = 0
 	reset_world_variables()
 	prepare_players()
 	round_over = false

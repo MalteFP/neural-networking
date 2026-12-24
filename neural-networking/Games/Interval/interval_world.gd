@@ -12,6 +12,8 @@ func set_variables() -> void:
 	STRENGTH = 0.5
 	RATE = 0.2
 	MAX_ROUND_LENGHT = 15
+	AMOUNT_OF_PLAYERS = 50
+	SAVE_PATH = "user://interval_brain.save"
 
 
 

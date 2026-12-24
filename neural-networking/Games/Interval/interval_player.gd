@@ -6,7 +6,6 @@ var color: Color
 var text_color: Color
 var player_poly: Polygon2D
 var falling_speed := 0.0
-var dead: bool = false
 
 func _setup() -> void:
 	color = Color.from_hsv(randf(), 1.0, 1.0, 0.3)

@@ -4,6 +4,8 @@ class_name Player extends Node2D
 var brain: Neural_Network
 var world: World
 var score: float = 0.0
+var dead: float = true
+
 
 @abstract func _setup() -> void
 
