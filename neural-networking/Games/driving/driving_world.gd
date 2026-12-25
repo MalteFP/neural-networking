@@ -18,7 +18,7 @@ func reset_world_variables() -> void:
 	generate_next_goal()
 
 func set_start_brain() -> void:
-	use_start_brain = false
+	use_start_brain = true
 
 func spawn_players(amount: int) -> Array[Player]:
 	var ps: Array[Player] = []
@@ -29,8 +29,8 @@ func spawn_players(amount: int) -> Array[Player]:
 	return ps
 
 func set_variables() -> void:
-	SAVE_PATH = "res://Games/Driving/walking_brain.save"
-	AMOUNT_OF_PLAYERS = 500
+	SAVE_PATH = "res://Games/driving/driving_brain.save"
+	AMOUNT_OF_PLAYERS = 100
 	MAX_ROUND_LENGHT = 60
 	LAYER_SIZE = [25, 25, 10, 3]
 	RATE = 0.1
@@ -51,10 +51,10 @@ func set_variables() -> void:
 	marker.mesh = mesh
 	add_child(marker)
 
+	create_map_border()
 
 
-
-func _world_physics(delta: float) -> void:
+func _world_physics(_delta: float) -> void:
 	marker.position = goals.back()
 
 func prepare_players() -> void:
@@ -62,3 +62,50 @@ func prepare_players() -> void:
 		remove_child(p)
 		p.queue_free()
 	players = spawn_players(AMOUNT_OF_PLAYERS)
+	
+	
+func create_map_border() -> void:
+	var border_thickness := 5
+	var border_height := 10
+	var border_color := Color.DIM_GRAY
+
+	var border_material := StandardMaterial3D.new()
+	border_material.albedo_color = border_color
+	border_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+	var center := MAP.position + MAP.size / 2.0
+	var half_size := MAP.size / 2.0
+
+	# North and south edges
+	for z_side in [-1.0, 1.0]:
+		var edge_size := Vector3(MAP.size.x + border_thickness, border_height, border_thickness)
+		var edge_position := Vector3(center.x, border_height / 2.0, center.y + z_side * half_size.y)
+		_create_border_segment(edge_size, edge_position, border_material)
+
+	# West and east edges
+	for x_side in [-1.0, 1.0]:
+		var edge_size := Vector3(border_thickness, border_height, MAP.size.y)
+		var edge_position := Vector3(center.x + x_side * half_size.x, border_height / 2.0, center.y)
+		_create_border_segment(edge_size, edge_position, border_material)
+
+
+func _create_border_segment(size: Vector3, segment_position: Vector3, material: StandardMaterial3D) -> void:
+	var body := StaticBody3D.new()
+	body.position = segment_position
+	body.collision_layer = 1
+	body.collision_mask = 1
+
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = material
+	mesh_instance.mesh = mesh
+	body.add_child(mesh_instance)
+
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	body.add_child(collision)
+
+	add_child(body)

@@ -60,7 +60,7 @@ func _player_physics(delta: float) -> void:
 		goal = world.goals[goal_index]
 	else:
 		score += car.linear_velocity.dot(to_goal.normalized()) * delta
-	
+	score += car.linear_velocity.length() * delta * 0.5
 	actions(brain.forward(data_collector()), delta)
 
 func actions(data: Array[float], delta) -> void:
@@ -106,3 +106,7 @@ func data_collector() -> Array[float]:
 	for i in data.size():
 		data[i] = clampf(data[i], -1.0, 1.0)
 	return data
+
+
+func _on_vehicle_body_3d_body_entered(body: Node) -> void:
+	score -= 100

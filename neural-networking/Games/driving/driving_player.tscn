@@ -220,6 +220,8 @@ script = ExtResource("1_wxq7s")
 
 [node name="VehicleBody3D" type="VehicleBody3D" parent="." unique_id=2141884429]
 collision_layer = 2
+contact_monitor = true
+max_contacts_reported = 1
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="VehicleBody3D" unique_id=188889024]
 shape = SubResource("ConvexPolygonShape3D_fvu60")
@@ -317,3 +319,5 @@ target_position = Vector3(0, 10, 0)
 [node name="down-ray" type="RayCast3D" parent="VehicleBody3D" unique_id=1203709162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 target_position = Vector3(0, -10, 0)
+
+[connection signal="body_entered" from="VehicleBody3D" to="." method="_on_vehicle_body_3d_body_entered"]
