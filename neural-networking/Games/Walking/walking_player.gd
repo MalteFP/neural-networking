@@ -71,8 +71,8 @@ func stop() -> void:
 
 	
 func _player_physics(delta: float) -> void:
-	for joints in $Joints.get_children():
-		limit_joints(joints)
+	for j in $Joints.get_children():
+		limit_joints(j)
 	if dead or brain == null:
 		return
 	if $Body/Head.global_position.y > -65 or absf(torso.global_rotation) > 0.8:

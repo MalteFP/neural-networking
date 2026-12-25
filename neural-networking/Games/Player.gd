@@ -1,5 +1,5 @@
 @abstract
-class_name Player extends Node2D
+class_name Player extends Node
 
 var brain: Neural_Network
 var world: World

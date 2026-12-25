@@ -1,5 +1,5 @@
 @abstract
-class_name World extends Node2D
+class_name World extends Node
 
 const PARENT_COUNT = 10
 const RANDOM_COUNT = 5

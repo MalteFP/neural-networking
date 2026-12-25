@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://cpkxfip4hfdfr"]
+
+[ext_resource type="Script" uid="uid://dvwm8gxr1u4im" path="res://Games/driving/driving_world.gd" id="1_ya3eg"]
+[ext_resource type="Shader" uid="uid://dfi3ydni8knqa" path="res://Games/driving/driving_world.gdshader" id="2_slvnw"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_slvnw"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_mlfyk"]
+sky_material = SubResource("ProceduralSkyMaterial_slvnw")
+
+[sub_resource type="Environment" id="Environment_ndu5h"]
+background_mode = 2
+sky = SubResource("Sky_mlfyk")
+glow_enabled = true
+
+[sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_bgr0v"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qlfj7"]
+render_priority = 0
+shader = ExtResource("2_slvnw")
+shader_parameter/color_a = Color(0.29967257, 0.29226372, 0.27002558, 1)
+shader_parameter/color_b = Color(0.21363544, 0.22320265, 0.20889372, 1)
+shader_parameter/tile_size = 4.0
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_bgr0v"]
+size = Vector2(500, 500)
+
+[node name="DrivingWorld" type="Node3D" unique_id=1500803176]
+script = ExtResource("1_ya3eg")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1074467312]
+environment = SubResource("Environment_ndu5h")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=98164434]
+transform = Transform3D(-0.95224047, -0.21287008, 0.21891645, 0.0055122003, 0.70483774, 0.7093471, -0.3052993, 0.67667574, -0.6700016, 0, 11.670361, 0)
+shadow_enabled = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=2124335968]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=515846513]
+shape = SubResource("WorldBoundaryShape3D_bgr0v")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=1503863106]
+material_override = SubResource("ShaderMaterial_qlfj7")
+mesh = SubResource("PlaneMesh_bgr0v")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=504077262]
+transform = Transform3D(-0.03665188, -0.50664, 0.8613783, -0.021538181, 0.8621577, 0.506182, -0.999096, 0, -0.042511806, 8.69034, 8.25503, 0)
+current = true

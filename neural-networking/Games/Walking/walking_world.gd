@@ -28,7 +28,7 @@ func set_variables() -> void:
 	cam.position_smoothing_enabled = true
 	add_child(cam)
 
-func _world_physics(delta: float) -> void:
+func _world_physics(_delta: float) -> void:
 	var alive = false
 	for p in players:
 		if not p.dead:
