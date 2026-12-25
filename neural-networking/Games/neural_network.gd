@@ -13,10 +13,10 @@ func _init(l_s: Array) -> void:
 		var layer_biases = []
 		var layer_weights = []
 		for neuron in range(layer_size):
-			layer_biases.append(randf_range(-1, 1))
+			layer_biases.append(0.0)
 			var neuron_weights = []
 			for n in range(layer_sizes[layer - 1]):
-				neuron_weights.append(randf_range(-1, 1))
+				neuron_weights.append(randf_range(-1, 1) / sqrt(layer_sizes[layer - 1]))
 			layer_weights.append(neuron_weights)
 		biases.append(layer_biases)
 		weights.append(layer_weights)

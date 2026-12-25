@@ -6,6 +6,10 @@ const FLOOR_Y = 0.0
 const STIFFNESS = 50000
 const DAMPING = 1000
 
+const STALL_LIMIT := 3.0
+var best_x := 0.0
+var stall_time := 0.0
+
 const LIMITS := {
 	"LeftLeg": Vector2(-1.2, 0.8),
 	"RightLeg": Vector2(-1.2, 0.8),
@@ -14,6 +18,13 @@ const LIMITS := {
 	"Head": Vector2(-0.6, 0.6),
 	"LeftArm": Vector2(-2.1, 2.1),
 	"RightArm": Vector2(-2.1, 2.1),
+}
+
+const MAX_TORQUES := {
+	"LeftLeg": 40000.0, "RightLeg": 40000.0,
+	"LeftKne": 40000.0, "RightKne": 40000.0,
+	"LeftArm": 4000.0, "RightArm": 4000.0,
+	"Head": 3000.0,
 }
 
 @onready var torso: RigidBody2D = $Body/Torso
@@ -64,15 +75,20 @@ func _player_physics(delta: float) -> void:
 		limit_joints(joints)
 	if dead or brain == null:
 		return
-	if $Body/Head.global_position.y > -65:
-		added_score -= (10000/ world.time_ran)
+	if $Body/Head.global_position.y > -65 or absf(torso.global_rotation) > 0.8:
 		stop()
 		return
-	elif  $Body/Head.global_position.y < -70:
-		added_score += delta * 5
-	score = torso.global_position.x * 10
-	if not (left_foot.get_colliding_bodies().is_empty() != right_foot.get_colliding_bodies().is_empty()):
-		added_score -= 1000 * delta
+	if torso.global_position.x > best_x + 5.0:
+		best_x = torso.global_position.x
+		stall_time = 0.0
+	else:
+		stall_time += delta
+		if stall_time > STALL_LIMIT:
+			stop()
+			return
+
+	var forward := clampf(torso.linear_velocity.x / 50.0, -1.0, 1.0)
+	added_score += delta * (0.5 + forward)
 	var actions: Array[float] = brain.forward(data_collector())
 	for action in range(actions.size()):
 		move_joint(joints[action], actions[action])
@@ -92,10 +108,15 @@ func limit_joints(joint: PinJoint2D) -> void:
 	joint.get_node(joint.node_b).apply_torque(torque)
 	joint.get_node(joint.node_a).apply_torque(-torque)
 	
-func move_joint(joint: PinJoint2D, strength: float) -> void:
-	strength = clamp(strength, -1, 1)
-	joint.get_node(joint.node_b).apply_torque(strength * MAX_TORQUE)
-	joint.get_node(joint.node_a).apply_torque(-strength * MAX_TORQUE)
+func move_joint(joint: PinJoint2D, action: float) -> void:
+	action = clampf(action, -1.0, 1.0)
+	var limit: Vector2 = LIMITS[joint.name]
+	var target := action * limit.y if action >= 0.0 else -action * limit.x
+	var max_torque: float = MAX_TORQUES[joint.name]
+	var torque := (target - joint_angle(joint)) * max_torque * 1.5 - joint_speed(joint) * max_torque * 0.03
+	torque = clampf(torque, -max_torque, max_torque)
+	joint.get_node(joint.node_b).apply_torque(torque)
+	joint.get_node(joint.node_a).apply_torque(-torque)
 
 
 func data_collector() -> Array[float]:

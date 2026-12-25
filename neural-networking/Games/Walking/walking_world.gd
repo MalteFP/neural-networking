@@ -7,7 +7,7 @@ func reset_world_variables() -> void:
 	pass
 
 func set_start_brain() -> void:
-	use_start_brain = false
+	use_start_brain = true
 
 func spawn_players(amount: int) -> Array[Player]:
 	var ps: Array[Player]
@@ -18,10 +18,10 @@ func spawn_players(amount: int) -> Array[Player]:
 	return ps
 
 func set_variables() -> void:
-	SAVE_PATH = "user://walking_brain.save"
+	SAVE_PATH = "res://Games/Walking/walking_brain.save"
 	AMOUNT_OF_PLAYERS = 100
 	MAX_ROUND_LENGHT = 15
-	LAYER_SIZE = [17, 25, 10, 7]
+	LAYER_SIZE = [23, 25, 10, 7]
 	RATE = 0.1
 	STRENGTH = 0.05
 	cam = Camera2D.new()
@@ -32,8 +32,6 @@ func _world_physics(delta: float) -> void:
 	var alive = false
 	for p in players:
 		if not p.dead:
-			if players.find(p) == 0:
-				continue
 			alive = true
 			break
 	if not alive:

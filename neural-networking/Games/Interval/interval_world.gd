@@ -13,8 +13,7 @@ func set_variables() -> void:
 	RATE = 0.2
 	MAX_ROUND_LENGHT = 15
 	AMOUNT_OF_PLAYERS = 50
-	SAVE_PATH = "user://interval_brain.save"
-
+	SAVE_PATH = "res://Games/Interval/interval_brain.save"
 
 
 func set_start_brain() -> void:

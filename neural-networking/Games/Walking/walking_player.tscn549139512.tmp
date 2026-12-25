@@ -1,0 +1,155 @@
+[gd_scene format=3 uid="uid://ddspxuh022woh"]
+
+[ext_resource type="Script" uid="uid://dqq0udlt7b10x" path="res://Games/Walking/walking_player.gd" id="1_fy0ml"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_bgr0v"]
+height = 40.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_fy0ml"]
+radius = 5.0
+height = 20.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_5xrj2"]
+radius = 5.0
+height = 20.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7nglm"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_7nglm"]
+radius = 5.0
+height = 35.0
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_5xrj2"]
+friction = 1.5
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_gu7yt"]
+radius = 5.0
+height = 20.0
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_fy0ml"]
+friction = 1.5
+
+[node name="WalkingPlayer" type="Node2D" unique_id=44955466]
+script = ExtResource("1_fy0ml")
+
+[node name="Body" type="Node2D" parent="." unique_id=1353842956]
+
+[node name="Torso" type="RigidBody2D" parent="Body" unique_id=1156677010]
+collision_layer = 2
+mass = 3.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/Torso" unique_id=26795269]
+shape = SubResource("CapsuleShape2D_bgr0v")
+
+[node name="LeftLeg" type="RigidBody2D" parent="Body" unique_id=1637138085]
+position = Vector2(-8, 28)
+rotation = 0.2617994
+collision_layer = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/LeftLeg" unique_id=454339303]
+shape = SubResource("CapsuleShape2D_fy0ml")
+
+[node name="RightLeg" type="RigidBody2D" parent="Body" unique_id=1600644748]
+position = Vector2(8, 28)
+rotation = -0.2617994
+collision_layer = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/RightLeg" unique_id=2017052583]
+shape = SubResource("CapsuleShape2D_5xrj2")
+
+[node name="Head" type="RigidBody2D" parent="Body" unique_id=1212918570]
+position = Vector2(0, -30)
+collision_layer = 2
+mass = 0.8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/Head" unique_id=827273009]
+shape = SubResource("CircleShape2D_7nglm")
+
+[node name="RightArm" type="RigidBody2D" parent="Body" unique_id=693876431]
+position = Vector2(18, 1)
+rotation = -0.2617994
+collision_layer = 2
+mass = 0.5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/RightArm" unique_id=1602234819]
+shape = SubResource("CapsuleShape2D_7nglm")
+
+[node name="LeftArm" type="RigidBody2D" parent="Body" unique_id=796706842]
+position = Vector2(-18, 1)
+rotation = 0.2617994
+collision_layer = 2
+mass = 0.5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/LeftArm" unique_id=365829265]
+shape = SubResource("CapsuleShape2D_7nglm")
+
+[node name="RightLegBottom" type="RigidBody2D" parent="Body" unique_id=399159740]
+position = Vector2(14, 47)
+rotation = -0.2617994
+collision_layer = 2
+physics_material_override = SubResource("PhysicsMaterial_5xrj2")
+contact_monitor = true
+max_contacts_reported = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/RightLegBottom" unique_id=1587808403]
+shape = SubResource("CapsuleShape2D_gu7yt")
+
+[node name="LeftLegBottom" type="RigidBody2D" parent="Body" unique_id=1203777601]
+position = Vector2(-14, 47)
+rotation = 0.2617994
+collision_layer = 2
+physics_material_override = SubResource("PhysicsMaterial_fy0ml")
+contact_monitor = true
+max_contacts_reported = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body/LeftLegBottom" unique_id=1526899995]
+shape = SubResource("CapsuleShape2D_gu7yt")
+
+[node name="Joints" type="Node2D" parent="." unique_id=1462474319]
+
+[node name="LeftArm" type="PinJoint2D" parent="Joints" unique_id=1782399775]
+position = Vector2(-10, -11)
+node_a = NodePath("../../Body/Torso")
+node_b = NodePath("../../Body/LeftArm")
+angular_limit_lower = -2.0943952
+angular_limit_upper = 2.0943952
+
+[node name="RightArm" type="PinJoint2D" parent="Joints" unique_id=1719155419]
+position = Vector2(10, -11)
+node_a = NodePath("../../Body/Torso")
+node_b = NodePath("../../Body/RightArm")
+angular_limit_lower = -2.0943952
+angular_limit_upper = 2.0943952
+
+[node name="RightLeg" type="PinJoint2D" parent="Joints" unique_id=1080787618]
+position = Vector2(5.5, 18.5)
+node_a = NodePath("../../Body/Torso")
+node_b = NodePath("../../Body/RightLeg")
+angular_limit_lower = -1.2217305
+angular_limit_upper = 1.2217305
+
+[node name="LeftLeg" type="PinJoint2D" parent="Joints" unique_id=1534117402]
+position = Vector2(-5.5, 18.5)
+node_a = NodePath("../../Body/Torso")
+node_b = NodePath("../../Body/LeftLeg")
+angular_limit_lower = -1.2217305
+angular_limit_upper = 1.2217305
+
+[node name="Head" type="PinJoint2D" parent="Joints" unique_id=570482502]
+position = Vector2(0, -20)
+node_a = NodePath("../../Body/Torso")
+node_b = NodePath("../../Body/Head")
+angular_limit_lower = -0.61086524
+angular_limit_upper = 0.61086524
+
+[node name="RightKne" type="PinJoint2D" parent="Joints" unique_id=1250646748]
+position = Vector2(11, 37.5)
+node_a = NodePath("../../Body/RightLeg")
+node_b = NodePath("../../Body/RightLegBottom")
+angular_limit_lower = -2.443461
+
+[node name="LeftKne" type="PinJoint2D" parent="Joints" unique_id=1488574352]
+position = Vector2(-11, 37.5)
+node_a = NodePath("../../Body/LeftLeg")
+node_b = NodePath("../../Body/LeftLegBottom")
+angular_limit_upper = 2.443461

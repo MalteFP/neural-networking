@@ -23,7 +23,8 @@ var time_ran := 0.0
 var rng: RandomNumberGenerator
 var players: Array[Player] = []
 
-
+var generations := 0
+var generation_label: Label
 
 @abstract func reset_world_variables() -> void
 
@@ -39,6 +40,10 @@ func _ready() -> void:
 	var containor = VFlowContainer.new()
 	add_child(canvas)
 	canvas.add_child(containor)
+	
+	generation_label = Label.new()
+	generation_label.text = "Generation: 0"
+	containor.add_child(generation_label)
 	
 	var save_button = Button.new()
 	save_button.text = "Save Current Best"
@@ -100,6 +105,9 @@ func end_round():
 	
 	
 func reset(parents: Array = []) -> void:
+	generations += 1
+	generation_label.text = "Generations: " + str(generations)
+	
 	time_ran = 0.0
 	rng.seed = 90
 	reset_world_variables()
