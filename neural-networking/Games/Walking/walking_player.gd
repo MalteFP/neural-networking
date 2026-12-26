@@ -66,7 +66,6 @@ func _variable_reset() -> void:
 
 func stop() -> void:
 	dead = true
-	hide()
 	score += added_score
 
 	

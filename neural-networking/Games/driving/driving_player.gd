@@ -1,9 +1,14 @@
 class_name Driving_Player extends Player
 
 const MAX_ENGINE := 1500.0
+const MAX_SPEED := 20.0
 const MAX_BRAKE := 30.0
 const MAX_STEER := 0.5
 const STALL_TIME := 3.0
+const NO_PROGRESS_TIME := 6.0
+const PROGRESS_STEP := 2.0
+const GOAL_RADIUS := 10.0
+const THINK_EVERY := 4
 
 @onready var car: VehicleBody3D = $VehicleBody3D
 @onready var rays: Array[RayCast3D] = [
@@ -26,50 +31,77 @@ var goal: Vector3
 var goal_index := 0
 
 var still_time := 0.0
+var no_progress_time := 0.0
+var best_distance := INF
+var tick := 0
+var action: Array[float] = [0.0, 0.0, 0.0]
 
 
 func _setup() -> void:
 	pass
 
 func _variable_reset() -> void:
+	dead = false
+	still_time = 0.0
+	no_progress_time = 0.0
+	best_distance = INF
+	tick = 0
 	goal_index = 0
 	goal = world.goals[goal_index]
 
 func stop() -> void:
 	dead = true
 	car.hide()
+	car.set_deferred("process_mode", Node.PROCESS_MODE_DISABLED)
 
 func _player_physics(delta: float) -> void:
-	if brain == null or world.round_over:
+	if brain == null or world.round_over or dead:
 		return
 	still_time += delta
-	if car.linear_velocity.length() > 0.1:
+	if car.linear_velocity.length() > 0.5:
 		still_time = 0.0
 	
-	if still_time > STALL_TIME:
-		stop()
+	
 	
 	var to_goal := goal - car.global_position
 	to_goal.y = 0
+	var distance := to_goal.length()
 	
-	if to_goal.length() < 10:
+	if distance < GOAL_RADIUS:
 		score += 100
 		goal_index += 1
 		if goal_index == world.goals.size():
 			world.generate_next_goal()
 		goal = world.goals[goal_index]
+		best_distance = INF
+		no_progress_time = 0.0
 	else:
 		score += car.linear_velocity.dot(to_goal.normalized()) * delta
-	score += car.linear_velocity.length() * delta * 0.5
-	actions(brain.forward(data_collector()), delta)
+		no_progress_time += delta
+		if distance < best_distance - PROGRESS_STEP:
+			best_distance = distance
+			no_progress_time = 0.0
+	
+	if still_time > STALL_TIME or no_progress_time > NO_PROGRESS_TIME:
+		stop()
+		return
+	
+	if tick % THINK_EVERY == 0:
+		action = brain.forward(data_collector())
+	tick += 1
+	actions(action, delta)
+	
 
 func actions(data: Array[float], delta) -> void:
 	var throttle := clampf(data[0], -0.5, 1.0)
 	var steer := clampf(data[1], -1.0, 1.0) * MAX_STEER
 	var braking := data[2] > 0.5
 	
+	var forwad_speed := car.linear_velocity.dot(car.global_basis.z)
+	var too_fast := absf(forwad_speed) > MAX_SPEED and signf(throttle) == signf(forwad_speed)
+	
 	for wheel in wheels["front"]:
-		wheel.engine_force = 0.0 if braking else throttle * MAX_ENGINE
+		wheel.engine_force = 0.0 if braking or too_fast else throttle * MAX_ENGINE
 		wheel.steering = move_toward(wheel.steering, steer, 2.0 * delta)
 	
 	for wheel in wheels["all"]:
@@ -88,7 +120,7 @@ func data_collector() -> Array[float]:
 		data.append(float(wheel.is_in_contact()))
 	
 	var local_velocity := car.global_basis.inverse() * car.linear_velocity
-	data.append(local_velocity.z / 20.0)
+	data.append(local_velocity.z / MAX_SPEED)
 	data.append(local_velocity.x / 10.0)
 	data.append(car.angular_velocity.y / 3.0)
 	data.append($"VehicleBody3D/front-left".steering / MAX_STEER)

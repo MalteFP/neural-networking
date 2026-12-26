@@ -21,7 +21,8 @@ func set_start_brain() -> void:
 	START_BRAIN = [[4, 4, 1], [[-0.17286541063561, 0.7818011727862, -0.98690922675333, 1.12772158751056], [0.42311863902649]], [[[0.72232356935667, -1.22913900874105, -1.94421713319629, -0.4043490021311], [0.48289322986107, -0.2505661651342, 0.7657263911644, -1.43564766889369], [0.03508784714495, 0.70811764143804, -1.18146613111882, -0.17859926833727], [0.30236885724467, 1.45998254607068, -1.24040012621456, 0.20081321155597]], [[0.82987493377363, -0.32380042488067, 1.25552575234376, 0.19424221681768]]]]
 
 func _draw() -> void:
-	draw_rect(Rect2(0, interval_position, viewport_size.x, INTERVAL_SIZE), Color.LIGHT_GREEN)
+	#draw_rect(Rect2(0, interval_position, viewport_size.x, INTERVAL_SIZE), Color.LIGHT_GREEN)
+	pass
 
 func spawn_players(amount: int) -> Array[Player]:
 	var ps: Array[Player] = []
@@ -42,7 +43,7 @@ func _world_physics(delta: float) -> void:
 		end_round()
 		return
 	_move_interval(delta)
-	queue_redraw()
+	#queue_redraw()
 
 func _move_interval(delta: float) -> void:
 	direction += rng.randf_range(-1.0, 1.0)

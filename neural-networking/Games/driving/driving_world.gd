@@ -14,6 +14,7 @@ func generate_next_goal() -> void:
 	))
 
 func reset_world_variables() -> void:
+	rng.seed = 90 + generations
 	goals.clear()
 	generate_next_goal()
 
@@ -34,7 +35,11 @@ func set_variables() -> void:
 	MAX_ROUND_LENGHT = 60
 	LAYER_SIZE = [25, 25, 10, 3]
 	RATE = 0.1
-	STRENGTH = 0.05
+	STRENGTH = 0.1
+	Engine.time_scale = 4.0
+	Engine.physics_ticks_per_second = 240
+	Engine.max_physics_steps_per_frame = 32
+	
 	
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 10
@@ -56,6 +61,14 @@ func set_variables() -> void:
 
 func _world_physics(_delta: float) -> void:
 	marker.position = goals.back()
+	var alive = false
+	for p in players:
+		if not p.dead:
+			alive = true
+			break
+	if not alive:
+		end_round()
+		return
 
 func prepare_players() -> void:
 	for p in players:
@@ -76,13 +89,11 @@ func create_map_border() -> void:
 	var center := MAP.position + MAP.size / 2.0
 	var half_size := MAP.size / 2.0
 
-	# North and south edges
 	for z_side in [-1.0, 1.0]:
 		var edge_size := Vector3(MAP.size.x + border_thickness, border_height, border_thickness)
 		var edge_position := Vector3(center.x, border_height / 2.0, center.y + z_side * half_size.y)
 		_create_border_segment(edge_size, edge_position, border_material)
 
-	# West and east edges
 	for x_side in [-1.0, 1.0]:
 		var edge_size := Vector3(border_thickness, border_height, MAP.size.y)
 		var edge_position := Vector3(center.x + x_side * half_size.x, border_height / 2.0, center.y)
