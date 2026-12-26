@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cpkxfip4hfdfr"]
 
-[ext_resource type="Script" uid="uid://dvwm8gxr1u4im" path="res://Games/driving/driving_world.gd" id="1_ya3eg"]
+[ext_resource type="Script" uid="uid://b3xpid8wp1kvh" path="res://Games/driving/track_driving_world.gd" id="1_slvnw"]
 [ext_resource type="Shader" uid="uid://dfi3ydni8knqa" path="res://Games/driving/driving_world.gdshader" id="2_slvnw"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_slvnw"]
@@ -22,13 +22,13 @@ render_priority = 0
 shader = ExtResource("2_slvnw")
 shader_parameter/color_a = Color(0.29967257, 0.29226372, 0.27002558, 1)
 shader_parameter/color_b = Color(0.21363544, 0.22320265, 0.20889372, 1)
-shader_parameter/tile_size = 4.0
+shader_parameter/tile_size = 5.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_bgr0v"]
-size = Vector2(500, 500)
+size = Vector2(5000, 5000)
 
 [node name="DrivingWorld" type="Node3D" unique_id=1500803176]
-script = ExtResource("1_ya3eg")
+script = ExtResource("1_slvnw")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1074467312]
 environment = SubResource("Environment_ndu5h")

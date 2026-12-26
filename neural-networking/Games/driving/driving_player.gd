@@ -6,8 +6,8 @@ const MAX_BRAKE := 30.0
 const MAX_STEER := 0.5
 const STALL_TIME := 3.0
 const NO_PROGRESS_TIME := 6.0
-const PROGRESS_STEP := 2.0
-const GOAL_RADIUS := 10.0
+const PROGRESS_STEP := 10.0
+const GOAL_RADIUS := 8.0
 const THINK_EVERY := 4
 
 @onready var car: VehicleBody3D = $VehicleBody3D
@@ -33,12 +33,15 @@ var goal_index := 0
 var still_time := 0.0
 var no_progress_time := 0.0
 var best_distance := INF
+var progress_mark = INF
 var tick := 0
 var action: Array[float] = [0.0, 0.0, 0.0]
 
 
 func _setup() -> void:
-	pass
+	car.can_sleep = false
+	for wheel in wheels["all"]:
+		wheel.suspension_stiffness = 40.0
 
 func _variable_reset() -> void:
 	dead = false
@@ -57,6 +60,11 @@ func stop() -> void:
 func _player_physics(delta: float) -> void:
 	if brain == null or world.round_over or dead:
 		return
+	
+	if car.global_position.y < Track_Generator.START_HEIGHT - 2.0:
+		stop()
+		return
+	
 	still_time += delta
 	if car.linear_velocity.length() > 0.5:
 		still_time = 0.0
@@ -71,15 +79,24 @@ func _player_physics(delta: float) -> void:
 		score += 100
 		goal_index += 1
 		if goal_index == world.goals.size():
-			world.generate_next_goal()
+			#world.generate_next_goal()
+			score += (world.MAX_ROUND_LENGHT - world.time_ran) * 10
+			stop()
+			return
 		goal = world.goals[goal_index]
 		best_distance = INF
+		progress_mark = INF
 		no_progress_time = 0.0
 	else:
-		score += car.linear_velocity.dot(to_goal.normalized()) * delta
-		no_progress_time += delta
-		if distance < best_distance - PROGRESS_STEP:
+		if best_distance == INF:
 			best_distance = distance
+			progress_mark = distance
+		if distance < best_distance:
+			score += best_distance - distance
+			best_distance = distance
+		no_progress_time += delta
+		if distance < progress_mark - PROGRESS_STEP:
+			progress_mark = distance
 			no_progress_time = 0.0
 	
 	if still_time > STALL_TIME or no_progress_time > NO_PROGRESS_TIME:
@@ -140,5 +157,5 @@ func data_collector() -> Array[float]:
 	return data
 
 
-func _on_vehicle_body_3d_body_entered(body: Node) -> void:
-	score -= 100
+func _on_vehicle_body_3d_body_entered(_body: Node) -> void:
+	pass

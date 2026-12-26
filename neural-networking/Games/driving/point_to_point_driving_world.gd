@@ -1,4 +1,4 @@
-class_name Driving_World extends World
+class_name Point_Driving_World extends World
 
 const DRIVING_PLAYER_SCENE = preload("res://Games/driving/driving_player.tscn")
 const MAP := Rect2(-100, -100, 200, 200)
@@ -40,7 +40,7 @@ func set_variables() -> void:
 	Engine.physics_ticks_per_second = 240
 	Engine.max_physics_steps_per_frame = 32
 	
-	
+
 	var mesh := CylinderMesh.new()
 	mesh.top_radius = 10
 	mesh.bottom_radius = 10
