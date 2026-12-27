@@ -47,7 +47,7 @@ var added_score := 0.0
 func _setup() -> void:
 	for joint in $Joints.get_children():
 		start_differences[joint] = rotation_difference(joint)
-
+	add_visuals()
 func rotation_difference(joint: PinJoint2D) -> float:
 	var parent: RigidBody2D = joint.get_node(joint.node_a)
 	var child: RigidBody2D = joint.get_node(joint.node_b)
@@ -137,3 +137,43 @@ func data_collector() -> Array[float]:
 	for i in data.size():
 		data[i] = clampf(data[i], -1.0, 1.0)
 	return data
+func add_visuals() -> void:
+	var color := Color.from_hsv(randf(), 0.65, 0.95)
+	for part in $Body.get_children():
+		var outline := shape_outline(part.get_node("CollisionShape2D").shape)
+		var fill := color
+		if part.name.begins_with("Left"):
+			fill = color.darkened(0.35)
+			part.z_index = -1
+		elif part.name.begins_with("Right"):
+			part.z_index = 1
+
+		var poly := Polygon2D.new()
+		poly.polygon = outline
+		poly.color = fill
+		part.add_child(poly)
+
+		var line := Line2D.new()
+		line.points = outline
+		line.closed = true
+		line.width = 1.5
+		line.default_color = fill.darkened(0.5)
+		part.add_child(line)
+
+	var eye := Polygon2D.new()
+	eye.polygon = PackedVector2Array([Vector2(3, -4), Vector2(7, -4), Vector2(7, 0), Vector2(3, 0)])
+	eye.color = Color.BLACK
+	$Body/Head.add_child(eye)
+
+func shape_outline(shape: Shape2D) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	if shape is CircleShape2D:
+		for i in 32:
+			points.append(Vector2.from_angle(TAU * i / 32) * shape.radius)
+	elif shape is CapsuleShape2D:
+		var offset := Vector2(0, shape.height / 2.0 - shape.radius)
+		for i in 17:
+			points.append(Vector2.from_angle(PI + PI * i / 16) * shape.radius - offset)
+		for i in 17:
+			points.append(Vector2.from_angle(PI * i / 16) * shape.radius + offset)
+	return points

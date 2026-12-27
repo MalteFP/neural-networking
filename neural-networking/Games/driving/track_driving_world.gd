@@ -2,7 +2,9 @@ class_name Track_Driving_World extends World
 
 const DRIVING_PLAYER_SCENE = preload("res://Games/driving/driving_player.tscn")
 
-const CAMERA_OFFSET := Vector3(0, 35, -50)
+const CAMERA_DISTANCE := 35.0
+const CAMERA_HEIGHT := 25.0
+var camera_yaw := 0.0
 const CAMERA_SMOOTHING := 2.0
 const LEADER_MARGIN := 10.0
 const MAX_SCORE_GAP := 500.0
@@ -14,6 +16,7 @@ var track: Track_Generator
 var best_score := 0.0
 
 func reset_world_variables() -> void:
+	rng.seed = 90 + generations / 10
 	track.build(rng, 30)
 	goals = track.goals
 	best_score = 0
@@ -32,10 +35,10 @@ func spawn_players(amount: int) -> Array[Player]:
 func set_variables() -> void:
 	SAVE_PATH = "res://Games/driving/driving_brain.save"
 	AMOUNT_OF_PLAYERS = 100
-	MAX_ROUND_LENGHT = 120
+	MAX_ROUND_LENGHT = 600
 	LAYER_SIZE = [25, 25, 10, 3]
 	RATE = 0.1
-	STRENGTH = 0.3
+	STRENGTH = 0.05
 	
 	Engine.time_scale = 4.0
 	Engine.physics_ticks_per_second = 240
@@ -89,8 +92,15 @@ func follow_leader(delta: float) -> void:
 		if not p.dead and best_score - p.score > MAX_SCORE_GAP:
 			p.stop()
 	marker.position = leader.goal
-	var weight := 1.0 - exp(-CAMERA_SMOOTHING * delta / Engine.time_scale)
-	camera_focus = camera_focus.lerp(leader.car.global_position, weight)
+	var seconds := delta / Engine.time_scale
+	var car_pos: Vector3 = leader.car.global_position
+
+	var ahead: int = mini(leader.goal_index + 2, goals.size() - 1)
+	var to_ahead: Vector3 = goals[ahead] - car_pos
+	camera_yaw = lerp_angle(camera_yaw, atan2(to_ahead.x, to_ahead.z), 1.0 - exp(-1.5 * seconds))
+	camera_focus = camera_focus.lerp(car_pos, 1.0 - exp(-4.0 * seconds))
+
+	var forward := Vector3(sin(camera_yaw), 0, cos(camera_yaw))
 	var camera := get_viewport().get_camera_3d()
-	camera.global_position = camera_focus + CAMERA_OFFSET
-	camera.look_at(camera_focus)
+	camera.global_position = camera_focus - forward * CAMERA_DISTANCE + Vector3.UP * CAMERA_HEIGHT
+	camera.look_at(camera_focus + forward * 15.0)

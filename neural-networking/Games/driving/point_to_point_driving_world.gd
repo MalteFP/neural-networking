@@ -30,7 +30,7 @@ func spawn_players(amount: int) -> Array[Player]:
 	return ps
 
 func set_variables() -> void:
-	SAVE_PATH = "res://Games/driving/driving_brain.save"
+	SAVE_PATH = "res://Games/driving/point_to_point_driving_brain.save"
 	AMOUNT_OF_PLAYERS = 100
 	MAX_ROUND_LENGHT = 60
 	LAYER_SIZE = [25, 25, 10, 3]

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cpkxfip4hfdfr"]
 
-[ext_resource type="Script" uid="uid://b3xpid8wp1kvh" path="res://Games/driving/track_driving_world.gd" id="1_slvnw"]
+[ext_resource type="Script" uid="uid://dvwm8gxr1u4im" path="res://Games/driving/point_to_point_driving_world.gd" id="1_slvnw"]
 [ext_resource type="Shader" uid="uid://dfi3ydni8knqa" path="res://Games/driving/driving_world.gdshader" id="2_slvnw"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_slvnw"]

@@ -98,7 +98,7 @@ func end_round():
 	var best_score: float = players[0].score
 	if SAVE_PATH and best_score > record_score:
 		record_score = best_score
-		#parents[0].save_brain(SAVE_PATH, best_score)
+		parents[0].save_brain("res://Games/backups/" + str(players[0].get_script().get_global_name()) + ".save", best_score)
 	best_found_score = best_score
 	print("Best: ", best_score, "  Average: ", total / players.size(), "  Record: ", record_score)
 	reset(parents)
@@ -121,8 +121,8 @@ func reset(parents: Array = []) -> void:
 		var new_brain: Neural_Network = null
 		
 		if not parents.is_empty():
-			if i == 0:
-				new_brain = parents[0].copy()
+			if i < parents.size():
+				new_brain = parents[i].copy()
 			elif i < players.size() - RANDOM_COUNT:
 				new_brain = parents.pick_random().copy()
 				new_brain.mutate(RATE,STRENGTH)
