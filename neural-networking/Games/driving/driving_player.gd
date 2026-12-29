@@ -1,13 +1,10 @@
 class_name Driving_Player extends Player
 
-const MAX_ENGINE := 1000.0
-const MAX_SPEED := 20.0
+const MAX_ENGINE := 1500.0
+const MAX_SPEED := 50.0
 const MAX_BRAKE := 30.0
 const MAX_STEER := 0.5
 const STALL_TIME := 3.0
-const NO_PROGRESS_TIME := 6.0
-const PROGRESS_STEP := 10.0
-const GOAL_RADIUS := 8.0
 const THINK_EVERY := 4
 
 @onready var car: VehicleBody3D = $VehicleBody3D
@@ -27,6 +24,12 @@ const THINK_EVERY := 4
 	"left": [$"VehicleBody3D/front-left", $"VehicleBody3D/back-left"]
 }
 
+# Set in _setup() to match the world
+var on_track := true
+var no_progress_limit := 6.0
+var progress_step := 10.0
+var goal_radius := 8.0
+
 var goal: Vector3
 var goal_index := 0
 var last_goal_y := Track_Generator.START_HEIGHT
@@ -40,15 +43,14 @@ var action: Array[float] = [0.0, 0.0, 0.0]
 
 
 func _setup() -> void:
-	car.can_sleep = false
-	for wheel in wheels["all"]:
-		wheel.suspension_stiffness = 40.0
-	
-	rays[0].target_position = Vector3(0, 0, 25)
-	rays[4].target_position = Vector3(8, 0, 18)
-	rays[5].target_position = Vector3(-8, 0, 18) 
-	for i in [0, 4, 5]:
-		rays[i].position.y = 0.8
+	on_track = not world.has_method("generate_next_goal")
+	if on_track:
+		car.can_sleep = false
+		for wheel in wheels["all"]:
+			wheel.suspension_stiffness = 40.0
+	else:
+		progress_step = 2.0
+		goal_radius = 10.0
 
 func _variable_reset() -> void:
 	dead = false
@@ -69,7 +71,7 @@ func _player_physics(delta: float) -> void:
 	if brain == null or world.round_over or dead:
 		return
 	
-	if car.global_position.y < minf(last_goal_y, goal.y) - 4.0:
+	if on_track and car.global_position.y < minf(last_goal_y, goal.y) - 4.0:
 		stop()
 		return
 	
@@ -83,20 +85,21 @@ func _player_physics(delta: float) -> void:
 	to_goal.y = 0
 	var distance := to_goal.length()
 	
-	if distance < GOAL_RADIUS and absf(goal.y - car.global_position.y) < 4.0:
+	if distance < goal_radius and absf(goal.y - car.global_position.y) < 4.0:
 		score += 100
 		goal_index += 1
 		if goal_index == world.goals.size():
-			#world.generate_next_goal()
-			score += (world.MAX_ROUND_LENGHT - world.time_ran) * 10
-			stop()
-			return
+			if on_track:
+				score += (world.MAX_ROUND_LENGHT - world.time_ran) * 10
+				stop()
+				return
+			world.generate_next_goal()
 		last_goal_y = goal.y
 		goal = world.goals[goal_index]
 		best_distance = INF
 		progress_mark = INF
 		no_progress_time = 0.0
-	else:
+	elif on_track:
 		if best_distance == INF:
 			best_distance = distance
 			progress_mark = distance
@@ -104,11 +107,17 @@ func _player_physics(delta: float) -> void:
 			score += best_distance - distance
 			best_distance = distance
 		no_progress_time += delta
-		if distance < progress_mark - PROGRESS_STEP:
+		if distance < progress_mark - progress_step:
 			progress_mark = distance
 			no_progress_time = 0.0
+	else:
+		score += car.linear_velocity.dot(to_goal.normalized()) * delta
+		no_progress_time += delta
+		if distance < best_distance - progress_step:
+			best_distance = distance
+			no_progress_time = 0.0
 	
-	if still_time > STALL_TIME or no_progress_time > NO_PROGRESS_TIME:
+	if still_time > STALL_TIME or no_progress_time > no_progress_limit:
 		stop()
 		return
 	
@@ -167,4 +176,4 @@ func data_collector() -> Array[float]:
 
 
 func _on_vehicle_body_3d_body_entered(_body: Node) -> void:
-	score -= 25
+	score -= 25 if on_track else 100

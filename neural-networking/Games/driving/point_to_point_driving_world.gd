@@ -5,6 +5,14 @@ const MAP := Rect2(-100, -100, 200, 200)
 
 var goals: Array[Vector3] = []
 var marker: MeshInstance3D
+var best_score := 0.0
+
+const CAMERA_DISTANCE := 35.0
+const CAMERA_HEIGHT := 25.0
+var camera_yaw := 0.0
+const CAMERA_SMOOTHING := 2.0
+const LEADER_MARGIN := 10.0
+const MAX_SCORE_GAP := 500.0
 
 func generate_next_goal() -> void:
 	goals.append(Vector3(
@@ -16,6 +24,7 @@ func generate_next_goal() -> void:
 func reset_world_variables() -> void:
 	rng.seed = 90 + generations
 	goals.clear()
+	best_score = 0.0
 	generate_next_goal()
 
 func set_start_brain() -> void:
@@ -35,7 +44,7 @@ func set_variables() -> void:
 	MAX_ROUND_LENGHT = 60
 	LAYER_SIZE = [25, 25, 10, 3]
 	RATE = 0.1
-	STRENGTH = 0.1
+	STRENGTH = 0.3
 	Engine.time_scale = 4.0
 	Engine.physics_ticks_per_second = 240
 	Engine.max_physics_steps_per_frame = 32
@@ -59,16 +68,8 @@ func set_variables() -> void:
 	create_map_border()
 
 
-func _world_physics(_delta: float) -> void:
-	marker.position = goals.back()
-	var alive = false
-	for p in players:
-		if not p.dead:
-			alive = true
-			break
-	if not alive:
-		end_round()
-		return
+func _world_physics(delta: float) -> void:
+	follow_leader(delta)
 
 func prepare_players() -> void:
 	for p in players:
@@ -120,3 +121,31 @@ func _create_border_segment(size: Vector3, segment_position: Vector3, material: 
 	body.add_child(collision)
 
 	add_child(body)
+
+var camera_focus := Vector3(0, 0, 0)
+var leader: Player = null
+
+func follow_leader(delta: float) -> void:
+	if not is_instance_valid(leader) or leader.dead:
+		leader = null
+	
+	for p in players:
+		if not p.dead and (leader == null or p.score > best_score + LEADER_MARGIN):
+			leader = p
+			best_score = p.score
+	if leader == null:
+		end_round()
+		return
+	marker.position = leader.goal
+	var seconds := delta / Engine.time_scale
+	var car_pos: Vector3 = leader.car.global_position
+
+	var ahead: int = mini(leader.goal_index + 2, goals.size() - 1)
+	var to_ahead: Vector3 = goals[ahead] - car_pos
+	camera_yaw = lerp_angle(camera_yaw, atan2(to_ahead.x, to_ahead.z), 1.0 - exp(-1.5 * seconds))
+	camera_focus = camera_focus.lerp(car_pos, 1.0 - exp(-4.0 * seconds))
+
+	var forward := Vector3(sin(camera_yaw), 0, cos(camera_yaw))
+	var camera := get_viewport().get_camera_3d()
+	camera.global_position = camera_focus - forward * CAMERA_DISTANCE + Vector3.UP * CAMERA_HEIGHT
+	camera.look_at(camera_focus + forward * 15.0)

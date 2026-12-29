@@ -7,7 +7,7 @@ const CAMERA_HEIGHT := 25.0
 var camera_yaw := 0.0
 const CAMERA_SMOOTHING := 2.0
 const LEADER_MARGIN := 10.0
-const MAX_SCORE_GAP := 500.0
+const MAX_SCORE_GAP := 5000.0
 
 var goals: Array[Vector3] = []
 var marker: MeshInstance3D
@@ -16,8 +16,8 @@ var track: Track_Generator
 var best_score := 0.0
 
 func reset_world_variables() -> void:
-	rng.seed = 90 + generations / 10
-	track.build(rng, 30)
+	rng.seed = randi_range(0, 100)
+	track.build(rng, 100)
 	goals = track.goals
 	best_score = 0
 
@@ -38,7 +38,7 @@ func set_variables() -> void:
 	MAX_ROUND_LENGHT = 600
 	LAYER_SIZE = [25, 25, 10, 3]
 	RATE = 0.1
-	STRENGTH = 0.05
+	STRENGTH = 0.2
 	
 	Engine.time_scale = 4.0
 	Engine.physics_ticks_per_second = 240
